@@ -42,7 +42,10 @@ def figure(name, text, width=460):
 
 
 story.append(Paragraph("Relatório — Projeto 3: Animação e Técnicas de Renderização", title))
-p("INF1761 — Computação Gráfica, PUC-Rio. Trabalho individual. Cena: uma mesa de trabalho com uma luminária articulada.")
+p(
+    "INF1761 — Computação Gráfica, PUC-Rio. Trabalho individual.<br/>"
+    "<b>Júlia Tadeu Neves de Azevedo</b> — matrícula 2312392. Cena: uma mesa de trabalho com uma luminária articulada."
+)
 
 h("1. Introdução e objetivo")
 p(
@@ -206,6 +209,7 @@ doc = SimpleDocTemplate(
     topMargin=2 * cm,
     bottomMargin=2 * cm,
     title="Relatorio Projeto 3 — Computacao Grafica",
+    author="Júlia Tadeu Neves de Azevedo",
 )
 doc.build(story)
 print("PDF gerado:", OUT)

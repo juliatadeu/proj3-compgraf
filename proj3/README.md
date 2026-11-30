@@ -1,5 +1,7 @@
 # Projeto 3 — Mesa de trabalho com luminária articulada
 
+**Autora:** Júlia Tadeu Neves de Azevedo — matrícula 2312392
+
 Cena 3D em OpenGL 4.1 (core) com mesa, chão, parede, luminária articulada animada e esfera metálica com reflexão de ambiente. Implementa amostragem múltipla (MSAA 4x), shadow mapping com PCF 5x5, normal offset e visualização do mapa de profundidade.
 
 ## Requisitos
