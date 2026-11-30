@@ -17,7 +17,42 @@ uniform float mopacity;
 
 uniform vec4 cpos;
 
+uniform mat4 uLightSpaceMatrix;
+uniform sampler2DShadow shadowMap;
+uniform float shadowEnabled;
+uniform float shadowBias;
+uniform float shadowNormalOffset;
+uniform float shadowSpread;
+
 out vec4 FragColor;
+
+float ComputeShadow(vec3 N, vec3 L)
+{
+    if (shadowEnabled < 0.5)
+        return 1.0;
+
+    float ndl = max(dot(N, L), 0.0);
+    vec3 offsetPosition = surfacePosition + N * shadowNormalOffset * (1.0 - ndl);
+    vec4 lightClip = uLightSpaceMatrix * vec4(offsetPosition, 1.0);
+    if (lightClip.w <= 0.0)
+        return 1.0;
+
+    vec3 proj = lightClip.xyz / lightClip.w * 0.5 + 0.5;
+    if (proj.z < 0.0 || proj.z > 1.0 ||
+        proj.x < 0.0 || proj.x > 1.0 ||
+        proj.y < 0.0 || proj.y > 1.0)
+        return 1.0;
+
+    vec2 texelSize = (1.0 / vec2(textureSize(shadowMap, 0))) * shadowSpread;
+    float shadow = 0.0;
+    for (int x = -2; x <= 2; ++x)
+        for (int y = -2; y <= 2; ++y)
+            shadow += texture(
+                shadowMap,
+                vec3(proj.xy + vec2(x, y) * texelSize, proj.z - shadowBias)
+            );
+    return shadow / 25.0;
+}
 
 void main()
 {
@@ -28,10 +63,12 @@ void main()
     vec3 V = normalize(cpos.xyz - surfacePosition);
     vec3 H = normalize(L + V);
 
+    float shadow = ComputeShadow(N, L);
+
     vec4 ambient = lamb * mamb;
     vec4 diffuse = ldif * mdif * max(dot(N, L), 0.0);
     vec4 specular = lspe * mspe * pow(max(dot(N, H), 0.0), mshi);
 
-    FragColor = ambient + diffuse + specular;
+    FragColor = ambient + shadow * (diffuse + specular);
     FragColor.a = mopacity;
 }

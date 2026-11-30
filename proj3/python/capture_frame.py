@@ -11,9 +11,12 @@ from OpenGL.GL import (
     GL_CULL_FACE,
     GL_DEPTH_BUFFER_BIT,
     GL_DEPTH_TEST,
+    GL_FRAMEBUFFER,
+    GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE,
     GL_MULTISAMPLE,
     GL_RGB,
     GL_SAMPLES,
+    GL_STENCIL,
     GL_STENCIL_BUFFER_BIT,
     GL_STENCIL_TEST,
     GL_TRUE,
@@ -23,6 +26,7 @@ from OpenGL.GL import (
     glDisable,
     glEnable,
     glGetError,
+    glGetFramebufferAttachmentParameteriv,
     glGetIntegerv,
     glReadPixels,
     glStencilMask,
@@ -35,13 +39,14 @@ import main_lamp_proj3 as app
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def capture(path, frames=3, msaa=True, reflection=True, shadows=True, time=0.0):
+def capture(path, frames=3, msaa=True, reflection=True, shadows=True, time=0.0, debug=False):
     glfw.init()
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 4)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 1)
     glfw.window_hint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
     glfw.window_hint(glfw.OPENGL_FORWARD_COMPAT, GL_TRUE)
     glfw.window_hint(glfw.SAMPLES, 4)
+    glfw.window_hint(glfw.STENCIL_BITS, 8)
     win = glfw.create_window(1120, 800, "Captura", None, None)
     if not win:
         glfw.terminate()
@@ -61,6 +66,9 @@ def capture(path, frames=3, msaa=True, reflection=True, shadows=True, time=0.0):
     glEnable(GL_STENCIL_TEST)
     glStencilMask(0xFF)
     print("Amostras MSAA:", glGetIntegerv(GL_SAMPLES))
+    print("Bits de stencil:", glGetFramebufferAttachmentParameteriv(
+        GL_FRAMEBUFFER, GL_STENCIL, GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE
+    ))
 
     if msaa:
         glEnable(GL_MULTISAMPLE)
@@ -68,6 +76,7 @@ def capture(path, frames=3, msaa=True, reflection=True, shadows=True, time=0.0):
         glDisable(GL_MULTISAMPLE)
     app.reflection_app.SetEnabled(reflection)
     app.shadows.enabled = shadows
+    app.shadow_debug_enabled = debug
 
     for _ in range(frames):
         app.draw_frame()
@@ -99,4 +108,5 @@ if __name__ == "__main__":
         reflection="sem-reflexao" not in flags,
         shadows="sem-sombras" not in flags,
         time=float(next((a.split("=", 1)[1] for a in flags if a.startswith("t=")), 0.0)),
+        debug="depth" in flags,
     )

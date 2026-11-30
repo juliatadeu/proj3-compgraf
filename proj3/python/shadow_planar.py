@@ -1,6 +1,7 @@
 from OpenGL.GL import (
     GL_ALWAYS,
     GL_BLEND,
+    GL_CULL_FACE,
     GL_DEPTH_TEST,
     GL_EQUAL,
     GL_FALSE,
@@ -11,9 +12,11 @@ from OpenGL.GL import (
     GL_TRUE,
     GL_ONE_MINUS_SRC_ALPHA,
     glBlendFunc,
+    glColorMask,
     glDepthMask,
     glDisable,
     glEnable,
+    glIsEnabled,
     glStencilFunc,
     glStencilMask,
     glStencilOp,
@@ -46,11 +49,16 @@ class PlanarShadows:
         st = State(self.camera)
         st.SetLight(self.light)
 
-        # 1) Desenha a silhueta projetada no plano do chão e marca 1 no stencil.
+        culling_enabled = glIsEnabled(GL_CULL_FACE)
+
+        # 1) Marca no stencil a silhueta projetada, sem gravar cor nem profundidade.
         glEnable(GL_STENCIL_TEST)
+        glDisable(GL_BLEND)
+        glDisable(GL_CULL_FACE)
         glStencilMask(0xFF)
         glStencilFunc(GL_ALWAYS, 1, 0xFF)
         glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE)
+        glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE)
         glDepthMask(GL_FALSE)
         glDisable(GL_DEPTH_TEST)
 
@@ -58,16 +66,16 @@ class PlanarShadows:
         self.shadow_shader.SetUniform(
             "VP", self.camera.GetProjMatrix() * self.camera.GetViewMatrix()
         )
-        for transform, shape in self.occluders:
+        for node, shape in self.occluders:
             st.PushMatrix()
-            if transform:
-                st.MultMatrix(transform.GetMatrix())
+            st.MultMatrix(node.GetModelMatrix())
             st.LoadMatrices()
             shape.Draw(st)
             st.PopMatrix()
         self.shadow_shader.Unload(st)
 
         # 2) Desenha um quad no chão apenas onde o stencil vale 1.
+        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE)
         glStencilFunc(GL_EQUAL, 1, 0xFF)
         glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP)
         glEnable(GL_DEPTH_TEST)
@@ -86,4 +94,7 @@ class PlanarShadows:
         glDisable(GL_BLEND)
         glDepthMask(GL_TRUE)
         glStencilFunc(GL_ALWAYS, 1, 0xFF)
+        glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP)
         glDisable(GL_STENCIL_TEST)
+        if culling_enabled:
+            glEnable(GL_CULL_FACE)

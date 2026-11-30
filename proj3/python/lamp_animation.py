@@ -6,7 +6,7 @@ from engine import Engine
 class LampAnimation(Engine):
     """Animação matemática: inclinação das juntas e salto curto da luminária."""
 
-    def __init__(self, base_position, joints, jump_height=0.38, period=4.0):
+    def __init__(self, base_position, joints, jump_height=0.25, period=4.0):
         self.base_x, self.base_y, self.base_z = base_position
         self.root = joints["root"]
         self.lower = joints["lower"]
@@ -35,7 +35,7 @@ class LampAnimation(Engine):
     def Apply(self):
         t = self.elapsed
 
-        # Salto: sobe e volta ao chão no início de cada ciclo de 4 segundos.
+        # Salto curto de toda a luminária, incluindo a base.
         phase = (t % self.period) / self.period
         jump = 0.0
         if phase < 0.4:

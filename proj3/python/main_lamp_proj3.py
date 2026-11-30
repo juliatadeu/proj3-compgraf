@@ -12,9 +12,11 @@ from OpenGL.GL import (
     GL_CULL_FACE,
     GL_DEPTH_BUFFER_BIT,
     GL_DEPTH_TEST,
+    GL_FRAMEBUFFER,
+    GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE,
     GL_MULTISAMPLE,
     GL_SAMPLES,
-    GL_STENCIL_BITS,
+    GL_STENCIL,
     GL_STENCIL_BUFFER_BIT,
     GL_STENCIL_TEST,
     GL_TRUE,
@@ -22,6 +24,7 @@ from OpenGL.GL import (
     glClearColor,
     glDisable,
     glEnable,
+    glGetFramebufferAttachmentParameteriv,
     glGetIntegerv,
     glStencilMask,
 )
@@ -36,7 +39,7 @@ from node import Node
 from orbit_camera import OrbitCamera
 from scene import Scene
 from shader import Shader
-from shadow_planar import PlanarShadows
+from shadow_map import ShadowMap
 from skybox import SkyBox
 from sphere import Sphere
 from texcube import TexCube
@@ -52,6 +55,10 @@ reflection_shader = None
 sky_shader = None
 reflection_app = None
 shadows = None
+shadow_debug_shader = None
+shadow_debug_enabled = False
+debug_quad_shape = None
+window = None
 msaa_enabled = True
 
 
@@ -72,13 +79,6 @@ def scaled(shape, position, scale, rotation=None):
         trf.Rotate(*rotation)
     trf.Scale(*scale)
     return Node(trf=trf, shps=[shape])
-
-
-def collect_occluders(node, result):
-    for shape in node.shps:
-        result.append((node.trf, shape))
-    for child in node.nodes:
-        collect_occluders(child, result)
 
 
 def build_table(meshes, materials):
@@ -106,6 +106,7 @@ def build_lamp(meshes, materials):
     lower_pivot.Translate(0.8, 1.08, -0.25)
     lower_pivot.Rotate(16.0, 0.0, 0.0, 1.0)
     elbow = Node(trf=lower_pivot)
+    lamp.AddNode(elbow)
 
     lower_arm = scaled(meshes["cylinder"], (0.0, 0.5, 0.0), (0.07, 1.0, 0.07))
     lower_arm.AddAppearance(materials["lamp_metal"])
@@ -147,6 +148,7 @@ def build_lamp(meshes, materials):
 def build_scene():
     global camera, world_scene, basic_shader, lamp_light, lamp_animation
     global reflection_shader, sky_shader, reflection_app, shadows
+    global shadow_debug_shader, debug_quad_shape
 
     project_root = Path(__file__).resolve().parent.parent
 
@@ -165,34 +167,33 @@ def build_scene():
     reflection_shader.AttachFragmentShader(project_root / "shaders/lamp/reflection_fragment.glsl")
     reflection_shader.Link()
 
-    shadow_shader = Shader(space="world")
-    shadow_shader.AttachVertexShader(project_root / "shaders/lamp/shadow_vertex.glsl")
-    shadow_shader.AttachFragmentShader(project_root / "shaders/lamp/shadow_fragment.glsl")
-    shadow_shader.Link()
+    depth_shader = Shader(space="world")
+    depth_shader.AttachVertexShader(project_root / "shaders/lamp/shadow_map_depth_vertex.glsl")
+    depth_shader.AttachFragmentShader(project_root / "shaders/lamp/shadow_map_depth_fragment.glsl")
+    depth_shader.Link()
 
-    shadow_quad_shader = Shader(space="world")
-    shadow_quad_shader.AttachVertexShader(project_root / "shaders/lamp/shadow_quad_vertex.glsl")
-    shadow_quad_shader.AttachFragmentShader(project_root / "shaders/lamp/shadow_quad_fragment.glsl")
-    shadow_quad_shader.Link()
+    shadow_debug_shader = Shader(space="world")
+    shadow_debug_shader.AttachVertexShader(project_root / "shaders/lamp/shadow_debug_vertex.glsl")
+    shadow_debug_shader.AttachFragmentShader(project_root / "shaders/lamp/shadow_debug_fragment.glsl")
+    shadow_debug_shader.Link()
 
     camera = OrbitCamera()
     camera.SetZPlanes(0.1, 100.0)
 
     lamp_light = Light(0.0, 0.0, 0.0, 1.0, "world")
-    lamp_light.SetAmbient(0.20, 0.19, 0.17)
+    lamp_light.SetAmbient(0.25, 0.25, 0.25)
     lamp_light.SetDiffuse(1.0, 0.86, 0.58)
     lamp_light.SetSpecular(1.0, 0.94, 0.78)
-    shadow_shader.light = lamp_light
 
     materials = {
-        "floor": make_material((0.20, 0.19, 0.17), (0.46, 0.43, 0.38)),
-        "wall": make_material((0.24, 0.25, 0.28), (0.62, 0.64, 0.70)),
-        "wood": make_material((0.22, 0.13, 0.07), (0.55, 0.34, 0.18), shininess=48.0),
-        "wood_dark": make_material((0.12, 0.07, 0.04), (0.32, 0.19, 0.10)),
-        "lamp_metal": make_material((0.16, 0.18, 0.21), (0.52, 0.57, 0.64), (0.9, 0.9, 0.95), 96.0),
-        "lamp_shade": make_material((0.30, 0.16, 0.08), (0.82, 0.45, 0.18), shininess=64.0),
-        "bulb": make_material((1.0, 0.88, 0.65), (1.0, 0.93, 0.75), shininess=16.0),
-        "sphere": make_material((0.18, 0.20, 0.24), (0.62, 0.68, 0.78), (1.0, 1.0, 1.0), 128.0),
+        "floor": make_material((0.46, 0.43, 0.38), (0.46, 0.43, 0.38)),
+        "wall": make_material((0.62, 0.64, 0.70), (0.62, 0.64, 0.70)),
+        "wood": make_material((0.55, 0.34, 0.18), (0.55, 0.34, 0.18), shininess=48.0),
+        "wood_dark": make_material((0.32, 0.19, 0.10), (0.32, 0.19, 0.10)),
+        "lamp_metal": make_material((0.52, 0.57, 0.64), (0.52, 0.57, 0.64), (0.9, 0.9, 0.95), 96.0),
+        "lamp_shade": make_material((0.82, 0.45, 0.18), (0.82, 0.45, 0.18), shininess=64.0),
+        "bulb": make_material((1.0, 0.93, 0.75), (1.0, 0.93, 0.75), shininess=16.0),
+        "sphere": make_material((0.62, 0.68, 0.78), (0.62, 0.68, 0.78), (1.0, 1.0, 1.0), 128.0),
     }
 
     meshes = {
@@ -201,9 +202,11 @@ def build_scene():
         "plane": Plane(),
         "sphere": Sphere(48, 48),
     }
+    debug_quad_shape = meshes["plane"]
 
     cubemap = TexCube("skybox", project_root / "images/a.jpg")
     sky_node = Node(shader=sky_shader, apps=[cubemap], shps=[SkyBox()])
+    sky_node.cast_shadow = False
 
     floor = scaled(meshes["plane"], (0.0, 0.0, 0.0), (14.0, 1.0, 14.0))
     floor.AddAppearance(materials["floor"])
@@ -226,22 +229,13 @@ def build_scene():
         nodes=[sky_node, floor, wall, table, sphere, lamp],
     )
 
-    occluders = []
-    collect_occluders(table, occluders)
-    collect_occluders(sphere, occluders)
-    collect_occluders(lamp, occluders)
-
-    quad_transform = Transform()
-    quad_transform.Translate(0.0, 0.003, 0.0)
-    quad_transform.Scale(14.0, 1.0, 14.0)
-    shadows = PlanarShadows(
-        camera,
-        lamp_light,
-        occluders,
-        shadow_shader,
-        shadow_quad_shader,
-        meshes["plane"],
-        quad_transform,
+    shadows = ShadowMap(
+        depth_shader,
+        size=2048,
+        fov=140.0,
+        near=1.0,
+        far=20.0,
+        target=(0.0, 0.8, -0.3),
     )
 
     lamp_animation = LampAnimation((0.8, 1.04, -0.25), joints)
@@ -251,8 +245,27 @@ def build_scene():
     world_scene.AddEngine(lamp_animation)
 
 
+def UpdateWindowTitle():
+    if window is None or shadows is None:
+        return
+    state = "on" if shadows.enabled else "off"
+    if shadow_debug_enabled:
+        state += " / depth"
+    glfw.set_window_title(
+        window,
+        "Projeto 3 - Mesa e luminaria | sombras "
+        + state
+        + f" | bias {shadows.bias:.4f} | offset {shadows.normal_offset:.3f}"
+        + f" | spread {shadows.spread:.2f} | map {shadows.size}²",
+    )
+    print(
+        f"Sombras: {state} | bias {shadows.bias:.4f} | offset {shadows.normal_offset:.3f}"
+        f" | spread {shadows.spread:.2f} | map {shadows.size}²"
+    )
+
+
 def handle_key(win, key, scancode, action, mods):
-    global msaa_enabled
+    global msaa_enabled, shadow_debug_enabled
 
     if action != glfw.PRESS:
         return
@@ -275,18 +288,46 @@ def handle_key(win, key, scancode, action, mods):
         enabled = reflection_app.SetEnabled(not reflection_app.enabled)
         print("Reflexão:", "ligada" if enabled else "desligada")
     elif key == glfw.KEY_S:
-        enabled = shadows.Toggle()
-        print("Sombras:", "ligadas" if enabled else "desligadas")
+        shadows.Toggle()
+        UpdateWindowTitle()
+    elif key == glfw.KEY_D:
+        shadow_debug_enabled = not shadow_debug_enabled
+        UpdateWindowTitle()
+    elif key == glfw.KEY_LEFT_BRACKET:
+        shadows.AdjustBias(-0.0001)
+        UpdateWindowTitle()
+    elif key == glfw.KEY_RIGHT_BRACKET:
+        shadows.AdjustBias(0.0001)
+        UpdateWindowTitle()
+    elif key == glfw.KEY_MINUS:
+        shadows.AdjustNormalOffset(-0.005)
+        UpdateWindowTitle()
+    elif key == glfw.KEY_EQUAL:
+        shadows.AdjustNormalOffset(0.005)
+        UpdateWindowTitle()
+    elif key == glfw.KEY_COMMA:
+        shadows.AdjustSpread(-0.25)
+        UpdateWindowTitle()
+    elif key == glfw.KEY_PERIOD:
+        shadows.AdjustSpread(0.25)
+        UpdateWindowTitle()
+    elif key == glfw.KEY_T:
+        shadows.CycleSize()
+        UpdateWindowTitle()
 
 
 def draw_frame():
+    lamp_light.UpdateWorldPosition()
+    shadows.Render(world_scene.GetRoot(), lamp_light.world_position)
+    shadows.Bind((basic_shader, reflection_shader))
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT)
     world_scene.Render(camera)
-    shadows.Render()
+    if shadow_debug_enabled:
+        shadows.DebugRender(debug_quad_shape, shadow_debug_shader)
 
 
 def run():
-    global camera
+    global camera, window
 
     if not glfw.init():
         return
@@ -296,6 +337,7 @@ def run():
     glfw.window_hint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
     glfw.window_hint(glfw.OPENGL_FORWARD_COMPAT, GL_TRUE)
     glfw.window_hint(glfw.SAMPLES, 4)
+    glfw.window_hint(glfw.STENCIL_BITS, 8)
 
     win = glfw.create_window(1120, 800, "Projeto 3 - Mesa e luminaria", None, None)
     if not win:
@@ -303,7 +345,9 @@ def run():
         return
 
     glfw.make_context_current(win)
+    window = win
     build_scene()
+    UpdateWindowTitle()
 
     glfw.set_key_callback(win, handle_key)
     glfw.set_mouse_button_callback(win, camera.OnMouseButton)
@@ -318,7 +362,12 @@ def run():
     glStencilMask(0xFF)
 
     print("Amostras MSAA do framebuffer:", glGetIntegerv(GL_SAMPLES))
-    print("Controles: arrastar = orbitar | roda = zoom | ESPAÇO = pausa | R = reset | E = reflexão | S = sombras | M = MSAA | ESC/Q = sair")
+    print("Bits de stencil do framebuffer:", glGetFramebufferAttachmentParameteriv(
+        GL_FRAMEBUFFER, GL_STENCIL, GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE
+    ))
+    print("Sombras: shadow map, perspectiva 140°, near 1.0, far 20, PCF 5x5, polygon offset")
+    print("Controles: arrastar = orbitar | roda = zoom | ESPAÇO = pausa | R = reset | E = reflexão | M = MSAA")
+    print("Sombras: S liga/desliga | D depth map | [ ] bias | - + normal offset | , . spread | T resolução | ESC/Q = sair")
 
     previous = glfw.get_time()
     while not glfw.window_should_close(win):
