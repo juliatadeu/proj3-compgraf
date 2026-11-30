@@ -151,4 +151,4 @@ Em Linux, uma opção é usar OBS Studio (captura de janela) ou `ffmpeg -f x11gr
 ## Entrega
 
 - Repositório com o código-fonte: **https://github.com/juliatadeu/proj3-compgraf**
-- Vídeo demonstrativo: **[preencher com a URL do vídeo]**
+- Vídeo demonstrativo: **https://youtu.be/0UIGnwnKEAw**
