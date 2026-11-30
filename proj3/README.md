@@ -8,12 +8,11 @@ Cena 3D em OpenGL 4.1 (core) com mesa, chão, parede, luminária articulada anim
 
 - Python 3.10+
 - PyOpenGL, PyGLM, glfw, Pillow e numpy
-- ReportLab (apenas para regenerar o relatório)
 
 Instalação:
 
 ```bash
-python3 -m pip install PyOpenGL PyGLM glfw Pillow numpy reportlab
+python3 -m pip install PyOpenGL PyGLM glfw Pillow numpy
 ```
 
 No Linux/WSL com X11, mantenha `DISPLAY` configurado. O arquivo principal define automaticamente `PYOPENGL_PLATFORM=glx`, pois o GLFW cria contexto GLX.
@@ -68,12 +67,12 @@ proj3/
 │   ├── shadow_map.py             # FBO de profundidade, matriz da luz e PCF
 │   ├── capture_frame.py          # captura de frames para comparação
 │   ├── benchmark.py              # medição de tempo por quadro
-│   ├── make_report.py            # gera relatorio.pdf
 │   └── módulos reaproveitados do Projeto 2
 ├── shaders/lamp/                 # shaders GLSL da cena
 ├── images/                       # cubemap reaproveitado do Projeto 2
 ├── screenshots/                  # imagens usadas no relatório
-├── relatorio.pdf                 # relatório em PDF
+├── relatorio.docx                # relatório editável (Word)
+├── relatorio.pdf                 # relatório em PDF para entrega
 └── proj3.pdf                     # enunciado
 ```
 
@@ -131,12 +130,12 @@ Como a rasterização é feita por software, os FPS absolutos não representam o
 
 ## Relatório
 
-O relatório é gerado a partir das screenshots atuais:
+O relatório está disponível em dois formatos:
 
-```bash
-cd proj3/python
-python3 make_report.py
-```
+- `relatorio.docx` — versão editável (Word);
+- `relatorio.pdf` — versão para entrega, exigida pelo enunciado.
+
+O DOCX contém as mesmas seções, figuras e tabela de desempenho do PDF. Para atualizar, edite o DOCX e exporte novamente em PDF.
 
 ## Vídeo demonstrativo
 
