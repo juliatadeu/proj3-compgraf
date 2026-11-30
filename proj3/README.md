@@ -64,7 +64,6 @@ proj3/
 │   ├── lamp_animation.py         # animação por tempo (engine)
 │   ├── environment_reflection.py # reflexão com cubemap
 │   ├── shadow_map.py             # FBO de profundidade, matriz da luz e PCF
-│   ├── shadow_planar.py          # implementação antiga (nunca chamada no draw_frame)
 │   ├── capture_frame.py          # captura de frames para comparação
 │   ├── benchmark.py              # medição de tempo por quadro
 │   ├── make_report.py            # gera relatorio.pdf

@@ -67,7 +67,7 @@ h("3. Tecnologias utilizadas")
 p(
     "Python 3, OpenGL 4.1 core, PyOpenGL, GLFW, PyGLM, NumPy e Pillow. Os shaders são GLSL 410 core. "
     "Foram reaproveitados os módulos Node, Transform, State, Scene, Shader, Light, Material, Sphere, Grid, "
-    "Texture, TexCube, SkyBox e Camera3D do Projeto 2. Os módulos criados foram geometry.py (caixa, cilindro e plano), "
+    "TexCube, SkyBox e Camera3D do Projeto 2. Os módulos criados foram geometry.py (caixa, cilindro e plano), "
     "orbit_camera.py, lamp_animation.py, environment_reflection.py e shadow_map.py, além dos shaders em shaders/lamp/."
 )
 
