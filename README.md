@@ -57,23 +57,25 @@ Sombras: S liga/desliga | D depth map | [ ] bias | - + normal offset | , . sprea
 ## Estrutura
 
 ```text
-proj3/
-├── python/
-│   ├── main_lamp_proj3.py        # aplicação, cena e loop GLFW
-│   ├── geometry.py               # Box, Cylinder e Plane
-│   ├── orbit_camera.py           # câmera orbital com mouse
-│   ├── lamp_animation.py         # animação por tempo (engine)
-│   ├── environment_reflection.py # reflexão com cubemap
-│   ├── shadow_map.py             # FBO de profundidade, matriz da luz e PCF
-│   ├── capture_frame.py          # captura de frames para comparação
-│   ├── benchmark.py              # medição de tempo por quadro
-│   └── módulos reaproveitados do Projeto 2
-├── shaders/lamp/                 # shaders GLSL da cena
-├── images/                       # cubemap reaproveitado do Projeto 2
-├── screenshots/                  # imagens usadas no relatório
-├── relatorio.docx                # relatório editável (Word)
-├── relatorio.pdf                 # relatório em PDF para entrega
-└── proj3.pdf                     # enunciado
+.
+├── README.md                     # este arquivo
+└── proj3/
+    ├── python/
+    │   ├── main_lamp_proj3.py        # aplicação, cena e loop GLFW
+    │   ├── geometry.py               # Box, Cylinder e Plane
+    │   ├── orbit_camera.py           # câmera orbital com mouse
+    │   ├── lamp_animation.py         # animação por tempo (engine)
+    │   ├── environment_reflection.py # reflexão com cubemap
+    │   ├── shadow_map.py             # FBO de profundidade, matriz da luz e PCF
+    │   ├── capture_frame.py          # captura de frames para comparação
+    │   ├── benchmark.py              # medição de tempo por quadro
+    │   └── módulos reaproveitados do Projeto 2
+    ├── shaders/lamp/                 # shaders GLSL da cena
+    ├── images/                       # cubemap reaproveitado do Projeto 2
+    ├── screenshots/                  # imagens usadas no relatório
+    ├── relatorio.docx                # relatório editável (Word)
+    ├── relatorio.pdf                 # relatório em PDF para entrega
+    └── proj3.pdf                     # enunciado
 ```
 
 ## Verificação e capturas
@@ -119,21 +121,21 @@ Como a rasterização é feita por software, os FPS absolutos não representam o
 
 ## Screenshots
 
-- `screenshots/cena_com_msaa.png`
-- `screenshots/cena_sem_msaa.png`
-- `screenshots/reflexao_ligada.png`
-- `screenshots/reflexao_desligada.png`
-- `screenshots/shadow_mapping_ligadas.png`
-- `screenshots/shadow_mapping_desligadas.png`
-- `screenshots/shadow_mapping_salto.png`
-- `screenshots/depth_map.png`
+- `proj3/screenshots/cena_com_msaa.png`
+- `proj3/screenshots/cena_sem_msaa.png`
+- `proj3/screenshots/reflexao_ligada.png`
+- `proj3/screenshots/reflexao_desligada.png`
+- `proj3/screenshots/shadow_mapping_ligadas.png`
+- `proj3/screenshots/shadow_mapping_desligadas.png`
+- `proj3/screenshots/shadow_mapping_salto.png`
+- `proj3/screenshots/depth_map.png`
 
 ## Relatório
 
 O relatório está disponível em dois formatos:
 
-- `relatorio.docx` — versão editável (Word);
-- `relatorio.pdf` — versão para entrega, exigida pelo enunciado.
+- `proj3/relatorio.docx` — versão editável (Word);
+- `proj3/relatorio.pdf` — versão para entrega, exigida pelo enunciado.
 
 O DOCX contém as mesmas seções, figuras e tabela de desempenho do PDF. Para atualizar, edite o DOCX e exporte novamente em PDF.
 
