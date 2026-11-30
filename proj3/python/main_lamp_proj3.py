@@ -22,7 +22,6 @@ from OpenGL.GL import (
     GL_TRUE,
     glClear,
     glClearColor,
-    glDisable,
     glEnable,
     glGetFramebufferAttachmentParameteriv,
     glGetIntegerv,
@@ -59,7 +58,6 @@ shadow_debug_shader = None
 shadow_debug_enabled = False
 debug_quad_shape = None
 window = None
-msaa_enabled = True
 
 
 def make_material(ambient, diffuse, specular=(0.25, 0.25, 0.25), shininess=32.0):
@@ -265,19 +263,12 @@ def UpdateWindowTitle():
 
 
 def handle_key(win, key, scancode, action, mods):
-    global msaa_enabled, shadow_debug_enabled
+    global shadow_debug_enabled
 
     if action != glfw.PRESS:
         return
     if key in (glfw.KEY_ESCAPE, glfw.KEY_Q):
         glfw.set_window_should_close(win, glfw.TRUE)
-    elif key == glfw.KEY_M:
-        msaa_enabled = not msaa_enabled
-        if msaa_enabled:
-            glEnable(GL_MULTISAMPLE)
-        else:
-            glDisable(GL_MULTISAMPLE)
-        print("MSAA:", "ligado" if msaa_enabled else "desligado")
     elif key == glfw.KEY_SPACE:
         running = lamp_animation.Toggle()
         print("Animação:", "rodando" if running else "pausada")
@@ -298,18 +289,6 @@ def handle_key(win, key, scancode, action, mods):
         UpdateWindowTitle()
     elif key == glfw.KEY_RIGHT_BRACKET:
         shadows.AdjustBias(0.0001)
-        UpdateWindowTitle()
-    elif key == glfw.KEY_MINUS:
-        shadows.AdjustNormalOffset(-0.005)
-        UpdateWindowTitle()
-    elif key == glfw.KEY_EQUAL:
-        shadows.AdjustNormalOffset(0.005)
-        UpdateWindowTitle()
-    elif key == glfw.KEY_COMMA:
-        shadows.AdjustSpread(-0.25)
-        UpdateWindowTitle()
-    elif key == glfw.KEY_PERIOD:
-        shadows.AdjustSpread(0.25)
         UpdateWindowTitle()
     elif key == glfw.KEY_T:
         shadows.CycleSize()
@@ -366,8 +345,8 @@ def run():
         GL_FRAMEBUFFER, GL_STENCIL, GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE
     ))
     print("Sombras: shadow map, perspectiva 140°, near 1.0, far 20, PCF 5x5, polygon offset")
-    print("Controles: arrastar = orbitar | roda = zoom | ESPAÇO = pausa | R = reset | E = reflexão | M = MSAA")
-    print("Sombras: S liga/desliga | D depth map | [ ] bias | - + normal offset | , . spread | T resolução | ESC/Q = sair")
+    print("Controles: arrastar = orbitar | roda = zoom | ESPAÇO = pausa | R = reset | E = reflexão")
+    print("Sombras: S liga/desliga | D depth map | [ ] bias | T resolução | ESC/Q = sair")
 
     previous = glfw.get_time()
     while not glfw.window_should_close(win):

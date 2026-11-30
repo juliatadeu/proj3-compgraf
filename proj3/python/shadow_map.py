@@ -108,14 +108,6 @@ class ShadowMap:
         self.bias = max(0.0, min(0.01, self.bias + delta))
         return self.bias
 
-    def AdjustNormalOffset(self, delta):
-        self.normal_offset = max(0.0, min(0.2, self.normal_offset + delta))
-        return self.normal_offset
-
-    def AdjustSpread(self, delta):
-        self.spread = max(1.0, min(4.0, self.spread + delta))
-        return self.spread
-
     def CycleSize(self):
         self._size_index = (self._size_index + 1) % len(SHADOW_SIZES)
         self.size = SHADOW_SIZES[self._size_index]

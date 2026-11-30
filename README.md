@@ -32,8 +32,8 @@ Sombras: shadow map, perspectiva 140°, near 1.0, far 20, PCF 5x5, polygon offse
 Sombras: on | bias 0.0005 | offset 0.030 | spread 2.00 | map 2048²
 Amostras MSAA do framebuffer: 4
 Bits de stencil do framebuffer: 8
-Controles: arrastar = orbitar | roda = zoom | ESPAÇO = pausa | R = reset | E = reflexão | M = MSAA
-Sombras: S liga/desliga | D depth map | [ ] bias | - + normal offset | , . spread | T resolução | ESC/Q = sair
+Controles: arrastar = orbitar | roda = zoom | ESPAÇO = pausa | R = reset | E = reflexão
+Sombras: S liga/desliga | D depth map | [ ] bias | T resolução | ESC/Q = sair
 ```
 
 ## Controles
@@ -48,10 +48,7 @@ Sombras: S liga/desliga | D depth map | [ ] bias | - + normal offset | , . sprea
 | Ligar/desligar shadow mapping | `S` |
 | Visualizar o depth map | `D` |
 | Diminuir/aumentar `shadowBias` | `[` / `]` |
-| Diminuir/aumentar `shadowNormalOffset` | `-` / `+` |
-| Diminuir/aumentar `shadowSpread` | `,` / `.` |
 | Alternar resolução (1024/2048/4096) | `T` |
-| Ligar/desligar MSAA | `M` |
 | Encerrar | `ESC` ou `Q` |
 
 ## Estrutura
@@ -73,7 +70,6 @@ Sombras: S liga/desliga | D depth map | [ ] bias | - + normal offset | , . sprea
     ├── shaders/lamp/                 # shaders GLSL da cena
     ├── images/                       # cubemap reaproveitado do Projeto 2
     ├── screenshots/                  # imagens usadas no relatório
-    ├── relatorio.docx                # relatório editável (Word)
     ├── relatorio.pdf                 # relatório em PDF para entrega
     └── proj3.pdf                     # enunciado
 ```
@@ -132,12 +128,7 @@ Como a rasterização é feita por software, os FPS absolutos não representam o
 
 ## Relatório
 
-O relatório está disponível em dois formatos:
-
-- `proj3/relatorio.docx` — versão editável (Word);
-- `proj3/relatorio.pdf` — versão para entrega, exigida pelo enunciado.
-
-O DOCX contém as mesmas seções, figuras e tabela de desempenho do PDF. Para atualizar, edite o DOCX e exporte novamente em PDF.
+O relatório de entrega está em `proj3/relatorio.pdf`: 7 páginas com as seções, as oito figuras e a tabela de desempenho. Os links do repositório e do vídeo são clicáveis no PDF.
 
 ## Vídeo demonstrativo
 
