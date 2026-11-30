@@ -194,7 +194,7 @@ p(
 
 h("12. Repositório e vídeo")
 p(
-    "Repositório com o código-fonte: [preencher com a URL do repositório]. "
+    "Repositório com o código-fonte: https://github.com/juliatadeu/proj3-compgraf. "
     "Vídeo demonstrativo: [preencher com a URL do vídeo]."
 )
 
